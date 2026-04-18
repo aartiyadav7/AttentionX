@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AttentionX — Viral Clip Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">Attention<span class="accent">X</span>
+        <span class="nav-badge">AI Hackathon</span>
+      </div>
+      <div class="nav-pills">
+        <span class="pill">Gemini 1.5 Flash</span>
+        <span class="pill">Whisper</span>
+        <span class="pill">MediaPipe</span>
+        <span class="pill">MoviePy</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">One lecture.<br>A week of viral content.</h1>
+      <p class="hero-desc">
+        Upload a long-form video — lecture, podcast, workshop — and AttentionX automatically identifies
+        high-impact moments, crops to 9:16, adds karaoke captions, and exports ready-to-post short clips.
+      </p>
+      <div class="hero-chips">
+        <div class="chip">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 4.5V7l1.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          60-min video → 5 clips
+        </div>
+        <div class="chip">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="1.5" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 5h5M4.5 7.5h5M4.5 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Karaoke captions included
+        </div>
+        <div class="chip">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5L8.5 5H12L9.2 7.2 10.3 11 7 9 3.7 11 4.8 7.2 2 5H5.5L7 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          AI-ranked by emotional impact
+        </div>
+        <div class="chip">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="3" y="1" width="5" height="12" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="4" width="3" height="9" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+          9:16 vertical crop
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPPER -->
+  <div class="container">
+    <div class="stepper">
+      <div class="s-step active" id="st-1"><div class="s-num">1</div><span>Upload</span></div>
+      <div class="s-line"></div>
+      <div class="s-step" id="st-2"><div class="s-num">2</div><span>AI Analysis</span></div>
+      <div class="s-line"></div>
+      <div class="s-step" id="st-3"><div class="s-num">3</div><span>Download</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="container">
+
+    <!-- ════════════════════ UPLOAD ════════════════════ -->
+    <div class="layout" id="section-upload">
+
+      <!-- Left: upload card -->
+      <div class="card upload-card">
+        <div class="card-header">
+          <h2 class="card-title">Upload your video</h2>
+          <p class="card-sub">MP4, MOV, MKV, AVI &nbsp;·&nbsp; up to 2 GB</p>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+          <div class="dz-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 16V8M12 8L9 11M12 8l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="dz-title">Drag &amp; drop here</p>
+          <p class="dz-or">or <label class="dz-browse" for="file-input">choose a file</label></p>
+          <input type="file" id="file-input" accept="video/*" hidden />
+        </div>
+
+        <!-- Chosen file chip -->
+        <div class="file-chip hidden" id="file-chip">
+          <div class="fc-icon">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 5h6M4 7h6M4 9h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </div>
+          <div class="fc-info">
+            <span class="fc-name" id="fc-name">—</span>
+            <span class="fc-size" id="fc-size">—</span>
+          </div>
+          <button class="fc-remove" id="fc-remove" title="Remove">&#x2715;</button>
+        </div>
+
+        <!-- Upload progress -->
+        <div class="prog hidden" id="prog">
+          <div class="prog-row">
+            <span class="prog-label" id="prog-label">Uploading…</span>
+            <span class="prog-pct" id="prog-pct">0%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        </div>
+
+        <button class="btn-primary" id="btn-upload" disabled>
+          Upload &amp; Generate Clips
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7h9M9 4.5l3 2.5-3 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Right: feature list -->
+      <div class="card feat-card">
+        <p class="feat-heading">What happens automatically</p>
+
+        <div class="feat-item">
+          <div class="feat-dot blue"></div>
+          <div>
+            <div class="feat-name">Emotional peak detection</div>
+            <div class="feat-desc">Librosa maps audio loudness curves. Gemini 1.5 Flash reads the full transcript and ranks each segment by emotional energy and insight density.</div>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <div class="feat-dot amber"></div>
+          <div>
+            <div class="feat-name">Smart vertical crop — 9:16</div>
+            <div class="feat-desc">MediaPipe detects the speaker's face frame-by-frame and computes a crop window that keeps them centred for TikTok and Reels.</div>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <div class="feat-dot green"></div>
+          <div>
+            <div class="feat-name">Karaoke-style captions</div>
+            <div class="feat-desc">Whisper word-level timestamps drive high-contrast caption overlays synced to speech — so viewers follow along without sound.</div>
+          </div>
+        </div>
+
+        <div class="feat-item">
+          <div class="feat-dot purple"></div>
+          <div>
+            <div class="feat-name">AI hook headline</div>
+            <div class="feat-desc">Gemini writes a scroll-stopping hook shown in the first 2 seconds of every clip to maximise watch time and shares.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════════ PROCESSING ════════════════════ -->
+    <div class="card single hidden" id="section-processing">
+      <h2 class="card-title">AI pipeline running</h2>
+      <p class="card-sub" id="proc-hint">Starting pipeline…</p>
+
+      <div class="pipeline">
+
+        <div class="pipe-row" id="pr-transcribe">
+          <div class="pipe-check" id="pc-transcribe"></div>
+          <div class="pipe-body">
+            <div class="pipe-name">Whisper transcription</div>
+            <div class="pipe-detail">Extracting audio track → converting speech to word-level timestamped text</div>
+          </div>
+          <div class="pipe-status" id="ps-transcribe">waiting</div>
+        </div>
+
+        <div class="pipe-line"></div>
+
+        <div class="pipe-row" id="pr-peaks">
+          <div class="pipe-check" id="pc-peaks"></div>
+          <div class="pipe-body">
+            <div class="pipe-name">Emotional peak detection</div>
+            <div class="pipe-detail">Librosa loudness analysis + Gemini 1.5 Flash segment ranking by impact</div>
+          </div>
+          <div class="pipe-status" id="ps-peaks">waiting</div>
+        </div>
+
+        <div class="pipe-line"></div>
+
+        <div class="pipe-row" id="pr-export">
+          <div class="pipe-check" id="pc-export"></div>
+          <div class="pipe-body">
+            <div class="pipe-name">Clip export</div>
+            <div class="pipe-detail">Face tracking → 9:16 crop → caption overlay → hook headline → MP4 render</div>
+          </div>
+          <div class="pipe-status" id="ps-export">waiting</div>
+        </div>
+      </div>
+
+      <div class="pulse-bar"><div class="pulse-fill"></div></div>
+    </div>
+
+    <!-- ════════════════════ RESULTS ════════════════════ -->
+    <div class="card single hidden" id="section-results">
+      <div class="results-top">
+        <div>
+          <h2 class="card-title">Your viral clips are ready</h2>
+          <p class="card-sub">Vertical 9:16 &nbsp;·&nbsp; captions burned in &nbsp;·&nbsp; hook headline included &nbsp;·&nbsp; ready to post</p>
+        </div>
+        <button class="btn-ghost" id="btn-restart">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5A4.5 4.5 0 106.5 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M2 2v4.5H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          New video
+        </button>
+      </div>
+      <div class="clips-grid" id="clips-grid"></div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-bar hidden" id="error-bar">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5M8 10.5h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span id="error-msg">Something went wrong.</span>
+    </div>
+
+  </main>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="container">
+      <h3 class="how-title">How it works</h3>
+      <div class="how-row">
+        <div class="how-item">
+          <div class="how-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 14V6M10 6L7 9M10 6l3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="how-label">Upload</div>
+          <div class="how-desc">Any long-form video up to 2 GB</div>
+        </div>
+        <div class="how-arrow">&#8594;</div>
+        <div class="how-item">
+          <div class="how-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 10h2.5l2-5 3 10 2-7 2 4H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="how-label">Analyse</div>
+          <div class="how-desc">Audio peaks + AI transcript ranking</div>
+        </div>
+        <div class="how-arrow">&#8594;</div>
+        <div class="how-item">
+          <div class="how-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="2" width="7" height="16" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="12" y="6" width="5" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </div>
+          <div class="how-label">Crop &amp; Caption</div>
+          <div class="how-desc">Face-tracked 9:16 + karaoke overlay</div>
+        </div>
+        <div class="how-arrow">&#8594;</div>
+        <div class="how-item">
+          <div class="how-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 4v10M10 14l-3-3m3 3l3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="how-label">Download</div>
+          <div class="how-desc">Up to 5 MP4 clips, ready to post</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="foot-inner">
+        <div class="foot-brand">Attention<span class="accent">X</span></div>
+        <div class="foot-stack">FastAPI &nbsp;·&nbsp; OpenAI Whisper &nbsp;·&nbsp; Gemini 1.5 Flash &nbsp;·&nbsp; MediaPipe &nbsp;·&nbsp; Librosa &nbsp;·&nbsp; MoviePy</div>
+        <div class="foot-note">Built for AttentionX AI Hackathon</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
